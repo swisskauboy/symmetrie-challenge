@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Symmetrie-Challenge</title>
+<meta name="claude:search" content="A bilingual German and English puzzle page where a participant makes a 10 by 10 grid pattern mirror-symmetric on both axes by clicking cells to fill or empty them; columns are lettered A to J, rows numbered 1 to 10, and dashed red lines mark the mirror axes. Flag buttons switch the language, and the link chooses a timed version with a large millisecond stopwatch or a fewest-clicks version, and one of several patterns. Four numbered steps lead in: read the rules, practise clicking in the empty grid, enter a name prefilled with a random funny animal pseudonym. Afterwards two reflection questions, the shortest solution and a copyable result are shown. Also called the Symmetry Challenge, headed Mirror, Mirror; resembles a psychology lab task or a symmetry puzzle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: ruhig und sachlich, wie ein Testbogen im Labor
+IDEA: Prüfbogen mit Rasterfeld und Stoppuhr
+PICTURE: das beschriftete 10x10-Raster mit Spiegelachsen, daneben die grosse Stoppuhr
+COLOUR and TYPE: zartrosa Grund, Tinte, Petrol für gefüllte Felder, Weinrot als Akzent; Libre Franklin
+LAYOUT: Raster links so hoch wie das Fenster, rechts Titel mit Sprachwahl, Uhr, Steuerung; schmal gestapelt
+*/
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#6b5f5a,#b3a59e);
+  --cell:light-dark(#fff8f5,#2a201c);--line:light-dark(#e9c4ba,#3d302a);--card:light-dark(#fff1ec,#241b17);
+  --fill:light-dark(#0d7680,#2fa6ae);--acc:light-dark(#990f3d,#ff6b8f);
+  --pad:clamp(16px,2.5vw,32px);--bs:min(590px,calc(100dvh - 2 * var(--pad)))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding:var(--pad) max(4vw,16px)}
+.stage{display:grid;grid-template-columns:minmax(0,var(--bs)) minmax(340px,560px);gap:clamp(24px,4vw,56px);align-items:start;justify-content:center;max-width:1240px;margin:0 auto}
+.side{display:flex;flex-direction:column;gap:14px;container-type:inline-size}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+h1{font-size:clamp(26px,2.6vw,34px);line-height:1.05;font-weight:800;margin:0}
+body[data-state=done] h1{display:none}
+.lang{display:flex;gap:6px;margin-left:auto}
+.lang a{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;border-radius:999px;border:2px solid transparent;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
+.lang a[aria-current=true]{border-color:var(--ink)}
+.lang a:hover{background:var(--card)}
+.lang svg{height:16px;width:auto;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.board{display:grid;grid-template-columns:22px minmax(0,1fr);grid-template-rows:22px auto;gap:6px;width:100%}
+.xl,.yl{display:grid;gap:3px;font-size:14px;font-weight:600;color:var(--mute);line-height:1;user-select:none}
+.xl{grid-column:2;grid-row:1;grid-template-columns:repeat(10,minmax(0,1fr));padding:0 3px;text-align:center;align-items:end}
+.yl{grid-column:1;grid-row:2;grid-template-rows:repeat(10,minmax(0,1fr));padding:3px 0;align-items:center;justify-items:end}
+.field{grid-column:2;grid-row:2;position:relative;aspect-ratio:1}
+#grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;width:100%;height:100%;padding:3px;background:var(--line);border-radius:8px}
+.c{appearance:none;border:0;border-radius:3px;background:var(--cell);padding:0;margin:0;cursor:pointer;touch-action:manipulation;transition:background .06s}
+.c:disabled{cursor:default;opacity:1}
+.c.on{background:var(--fill)}
+.c.add{background:var(--acc)}
+.c.rem{outline:2px dashed var(--fill);outline-offset:-6px}
+.c:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.cover{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:var(--card);border:2px dashed var(--line);border-radius:8px}
+#count{font-size:clamp(96px,22vw,180px);font-weight:800;line-height:1;color:var(--acc)}
+body[data-state=count] #count{animation:pop .8s ease-out}
+body:not([data-state=count]) .cover{display:none}
+@keyframes pop{from{transform:scale(1.4);opacity:.2}to{transform:none;opacity:1}}
+.axes{position:absolute;inset:-14px;z-index:1;pointer-events:none}
+.axes i{position:absolute}
+.axes .v{left:50%;top:0;bottom:0;border-left:3px dashed var(--acc);transform:translateX(-1.5px)}
+.axes .h{top:50%;left:0;right:0;border-top:3px dashed var(--acc);transform:translateY(-1.5px)}
+.axes.sm{inset:-6px}.axes.sm .v{border-left-width:2px;transform:translateX(-1px)}.axes.sm .h{border-top-width:2px;transform:translateY(-1px)}
+#time{font-weight:800;font-size:min(56px,11cqi);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+body[data-state=run] #time{font-size:min(112px,17cqi)}
+body[data-state=done] #time,body[data-state=q1] #time{color:var(--acc)}
+body[data-variant=klicks]:is([data-state=ready],[data-state=count],[data-state=run]) #time{display:none}
+#status{margin:8px 0 0;color:var(--mute);font-weight:600}
+#status:empty{display:none}
+body[data-variant=klicks][data-state=ready] .clock{display:none}
+.panel{font-size:15px}
+.panel>section{display:none}
+body[data-state=ready] .s-ready,body[data-state=count] .s-ready,body[data-state=run] .s-run,body[data-state=q1] .s-q1,body[data-state=done] .s-done{display:block}
+h2{font-size:18px;line-height:1.3;margin:0 0 12px}
+.q{font-weight:700;line-height:1.35;margin:14px 0 8px}
+p{margin:0}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.steps>li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start}
+.num{width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:15px;line-height:1}
+.steps .row{margin-top:0}
+.steps p[data-t=try]{padding-top:4px}
+ul.rules{margin:0;padding-left:18px}ul.rules li{margin:0 0 3px}ul.rules li:first-child{padding-top:4px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+input{font:inherit;font-size:16px;min-height:44px;width:100%;max-width:460px;padding:8px 12px;border:2px solid var(--line);border-radius:8px;background:var(--cell);color:var(--ink)}
+input.suggested{color:var(--mute);font-style:italic}
+input:focus-visible,.btn:focus-visible,.opt:focus-visible,.link:focus-visible,.lang a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.note{font-size:14px;color:var(--mute);margin-top:4px}
+.err{color:var(--acc);font-weight:600;font-size:14px;margin-top:4px}
+.row{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin-top:14px}
+.row .note{margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:800;font-size:17px;min-height:48px;padding:0 26px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);cursor:pointer}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);font-size:15px;padding:0 18px}
+.link{background:none;border:0;padding:0 4px;min-height:44px;font:inherit;color:var(--mute);text-decoration:underline;cursor:pointer}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{font:inherit;font-weight:600;min-height:44px;min-width:44px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.opt[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.scale{display:flex;justify-content:space-between;max-width:252px;font-size:13px;color:var(--mute);margin-top:4px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin-bottom:12px}
+.stat b{display:block;font-size:32px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{color:var(--mute);font-size:14px}
+.sw{display:inline-block;width:13px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.sw.add{background:var(--acc)}.sw.rem{background:var(--cell);outline:2px dashed var(--fill);outline-offset:-2px}
+.solve{display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:var(--card);border-radius:8px;padding:12px 14px}
+.solve p{flex:1 1 200px;line-height:1.45}
+.miniwrap{position:relative;width:96px;margin:6px;flex:none}
+.mini{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:1px;width:100%;aspect-ratio:1;padding:1px;background:var(--line);border-radius:3px}
+.mini i{background:var(--cell)}.mini i.on{background:var(--fill)}.mini i.x{background:var(--acc)}
+textarea{width:100%;font:13px/1.45 ui-monospace,Consolas,monospace;padding:8px;border:2px solid var(--line);border-radius:8px;background:var(--cell);color:var(--ink);resize:vertical;margin-top:12px}
+#log{margin:12px 0 6px;padding:0;list-style:none;max-height:170px;overflow:auto;font-size:14px;font-variant-numeric:tabular-nums;border-top:1px solid var(--line)}
+#log li{display:flex;gap:10px;padding:3px 0;border-bottom:1px solid var(--line)}
+#log li b{width:1.2em;text-align:center}#log li span:last-child{margin-left:auto;white-space:nowrap}
+@media(max-width:760px){
+  .stage{grid-template-columns:minmax(0,1fr);gap:14px}
+  .side{display:contents}
+  .head{order:1}.clock{order:2}.board{order:3;max-width:590px}.panel{order:4}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-state="ready" data-variant="zeit">
+<main class="band"><div class="stage">
+  <div class="board">
+    <div class="xl" id="xl" aria-hidden="true"></div>
+    <div class="yl" id="yl" aria-hidden="true"></div>
+    <div class="field">
+      <div id="grid" role="grid"></div>
+      <div class="cover"><div id="count" aria-live="assertive">3</div></div>
+      <div class="axes" aria-hidden="true"><i class="v"></i><i class="h"></i></div>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="head">
+      <h1 data-t="heading">Spieglein, Spieglein</h1>
+      <nav class="lang" aria-label="Sprache / Language">
+        <a data-lang="de" href="#zeit-1d" aria-label="Deutsch"><svg viewBox="0 0 5 3" width="27" height="16" aria-hidden="true"><path fill="#000" d="M0 0h5v1H0z"/><path fill="#D00" d="M0 1h5v1H0z"/><path fill="#FFCE00" d="M0 2h5v1H0z"/></svg>DE</a>
+        <a data-lang="en" href="#zeit-1d-en" aria-label="English"><svg viewBox="0 0 60 30" width="32" height="16" aria-hidden="true"><clipPath id="ukt"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#ukt)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg>EN</a>
+      </nav>
+    </div>
+
+    <div class="clock">
+      <div id="time">00:00,000</div>
+      <p id="status" aria-live="polite"></p>
+    </div>
+
+    <div class="panel">
+      <section class="s-ready">
+        <ol class="steps">
+          <li><span class="num" aria-hidden="true">1</span><div><ul class="rules" id="rules"></ul></div></li>
+          <li><span class="num" aria-hidden="true">2</span><div><p data-t="try"></p></div></li>
+          <li><span class="num" aria-hidden="true">3</span><div>
+            <label for="name" data-t="nameLabel"></label>
+            <input id="name" autocomplete="off" required aria-describedby="nameErr">
+            <p class="err" id="nameErr" data-t="nameErr" hidden></p>
+          </div></li>
+          <li><span class="num" aria-hidden="true">4</span><div class="row"><button class="btn" id="go" data-t="start"></button></div></li>
+        </ol>
+      </section>
+
+      <section class="s-run">
+        <p id="runtext"></p>
+        <button class="link" id="quit"></button>
+      </section>
+
+      <section class="s-q1">
+        <h2 data-t="q1"></h2>
+        <div class="opts" id="q1"></div>
+      </section>
+
+      <section class="s-done">
+        <div class="stats">
+          <div class="stat"><b id="nClicks">0</b><span data-t="clicks"></span></div>
+          <div class="stat"><b id="nAdd">0</b><span><i class="sw add"></i><span data-t="filled"></span></span></div>
+          <div class="stat"><b id="nRem">0</b><span><i class="sw rem"></i><span data-t="emptied"></span></span></div>
+        </div>
+        <div class="solve">
+          <div class="miniwrap"><div class="mini" id="mini" aria-hidden="true"></div><div class="axes sm" aria-hidden="true"><i class="v"></i><i class="h"></i></div></div>
+          <p id="solvetext"></p>
+        </div>
+        <p class="q" data-t="q2"></p>
+        <div class="opts" id="q2"><button class="opt" data-v="1">1</button><button class="opt" data-v="2">2</button><button class="opt" data-v="3">3</button><button class="opt" data-v="4">4</button><button class="opt" data-v="5">5</button></div>
+        <div class="scale"><span data-t="s1"></span><span data-t="s5"></span></div>
+        <div class="row"><button class="btn" id="copy" disabled></button><button class="btn ghost" id="again" data-t="again"></button><button class="link" id="logbtn" aria-expanded="false" aria-controls="logbox" data-t="logBtn"></button></div>
+        <textarea id="restext" rows="7" readonly hidden></textarea>
+        <div id="logbox" hidden><ol id="log"></ol><p class="note" id="source"></p></div>
+      </section>
+    </div>
+  </div>
+</div></main>
+
+<script>
+{
+const N = 10, COLS = 'ABCDEFGHIJ';
+const PATTERNS = {
+  '1d': ["##..##....", "##..##....", "....##....", "...####...", "##########",
+         "##########", "...####...", "....##....", "....##....", "....##...."],
+  '1c': ["......##..", "......##..", "......##..", "##..##..##", "##..##..##",
+         "##..##..##", "##..##..##", "..........", "..........", ".........."],
+  'eigen': ["..........", ".##....##.", ".##.....#.", "...#####..", "...#..#...",
+            "...#.##...", ".#.####...", ".#......#.", ".##....##.", ".........."]
+};
+
+const L = {
+  de: {
+    title: 'Symmetrie-Challenge', heading: 'Spieglein, Spieglein', dec: ',',
+    rules: {
+      zeit: ['Nach dem Start erscheint ein Muster aus 10 × 10 Feldern.',
+        'Mache es <strong>so schnell wie möglich symmetrisch</strong>: links = rechts und oben = unten. Die roten gestrichelten Linien sind die Spiegelachsen.',
+        'Ein Klick ändert ein Feld: leer wird gefüllt, gefüllt wird leer.',
+        'Die Uhr stoppt automatisch, sobald das Muster symmetrisch ist.'],
+      klicks: ['Nach dem Start erscheint ein Muster aus 10 × 10 Feldern.',
+        'Mache es perfekt symmetrisch, von links nach rechts und von oben nach unten. Die roten gestrichelten Linien sind die Spiegelachsen.',
+        'Natürlich gibt es viele technisch korrekte Lösungen. Deine Aufgabe ist es aber, das Muster <strong>mit möglichst wenigen Mausklicks</strong> symmetrisch zu machen.',
+        'Ein Klick ändert ein Feld: leer wird gefüllt, gefüllt wird leer.',
+        'Die Aufgabe endet automatisch, sobald das Muster symmetrisch ist.']
+    },
+    try: 'Probiere jetzt im leeren Raster aus, wie das Klicken funktioniert. Probeklicks zählen nicht.',
+    nameLabel: 'Name oder Pseudonym',
+    nameErr: 'Bitte zuerst einen Namen oder ein Pseudonym eingeben.',
+    start: 'Start',
+    status: { ready: '', count: 'Gleich geht es los',
+      run: { zeit: 'Läuft …', klicks: 'Aufgabe läuft' }, done: { zeit: 'Symmetrisch! Uhr gestoppt.', klicks: 'Symmetrisch!' },
+      quit: 'Abgebrochen, Muster nicht symmetrisch' },
+    run: { zeit: 'Mache das Muster symmetrisch: links = rechts und oben = unten (rote Achsen).', klicks: 'Mache das Muster symmetrisch, mit möglichst wenigen Klicks.' },
+    quit: 'Aufgeben', quitSure: 'Wirklich aufgeben? Nochmals klicken',
+    q1: 'Kurze Frage, bevor du dein Ergebnis siehst: Hast du während der Aufgabe daran gedacht, Felder zu leeren?',
+    q1o: ['Ja, von Anfang an', 'Ja, erst unterwegs', 'Nein'],
+    clicks: 'Klicks', filled: 'gefüllt', emptied: 'geleert',
+    solve: (A, list) => `<strong>Auflösung:</strong> Die kürzeste Lösung braucht <strong>${A.opt} Klicks</strong>: die rot markierten Felder ${list} leeren. Wer nur Felder füllt, braucht <strong>${A.add} Klicks</strong>.`,
+    q2: 'Wie stark hat dir die Übung bewusst gemacht, dass du selbst eher hinzufügst als wegnimmst?',
+    s1: '1 = gar nicht', s5: '5 = sehr stark',
+    copy: 'Ergebnis kopieren', copied: 'Kopiert', copyFail: 'Markiert, mit Strg+C kopieren', copyNote: 'Erst Frage beantworten',
+    again: 'Neuer Durchgang', logBtn: 'Protokoll', noClicks: 'Keine Klicks',
+    variant: { zeit: 'Zeitdruck', klicks: 'Wenige Klicks' },
+    pattern: { '1d': 'Original-Muster Fig. 1d', '1c': 'Original-Muster Fig. 1c', 'eigen': 'Eigenes Muster' },
+    source: { orig: 'Muster aus der Studie von Adams, Converse, Hales und Klotz (Nature, 2021), Fig. ', eigen: 'Eigenes Muster nach dem Prinzip der Studie von Adams, Converse, Hales und Klotz (Nature, 2021).' },
+    res: { head: 'Symmetrie-Challenge', variant: 'Variante', time: 'Zeit', gaveUp: 'ABGEBROCHEN nach', clicks: 'Klicks', short: 'kürzeste Lösung', q1: 'An Leeren gedacht', q2: 'Bewusst gemacht (1–5)', seq: 'Ablauf' },
+    gridLabel: 'Muster, 10 mal 10 Felder, Spalten A bis J, Zeilen 1 bis 10', cell: 'Feld'
+  },
+  en: {
+    title: 'Symmetry Challenge', heading: 'Mirror, Mirror', dec: '.',
+    rules: {
+      zeit: ['After you press Start, a pattern of 10 × 10 squares appears.',
+        'Make it <strong>symmetrical as fast as possible</strong>: left = right and top = bottom. The two dashed red lines are the mirror axes.',
+        'Clicking a square changes it: empty becomes filled, filled becomes empty.',
+        'The clock stops automatically as soon as the pattern is symmetrical.'],
+      klicks: ['After you press Start, a pattern of 10 × 10 squares appears.',
+        'Make it perfectly symmetrical from left to right, and from top to bottom. The two dashed red lines are the mirror axes.',
+        'Obviously, there are many technically correct solutions to this puzzle. However, your challenge is to make it symmetrical <strong>using the fewest possible mouse clicks</strong>.',
+        'Clicking a square changes it: empty becomes filled, filled becomes empty.',
+        'The task ends automatically as soon as the pattern is symmetrical.']
+    },
+    try: 'Now try out clicking in the empty grid. Practice clicks don’t count.',
+    nameLabel: 'Name or pseudonym',
+    nameErr: 'Please enter a name or pseudonym first.',
+    start: 'Start',
+    status: { ready: '', count: 'Get ready',
+      run: { zeit: 'Running …', klicks: 'Task in progress' }, done: { zeit: 'Symmetrical! Clock stopped.', klicks: 'Symmetrical!' },
+      quit: 'Given up, pattern not symmetrical' },
+    run: { zeit: 'Make the pattern symmetrical: left = right and top = bottom (red axes).', klicks: 'Make the pattern symmetrical, using as few clicks as possible.' },
+    quit: 'Give up', quitSure: 'Really give up? Click again',
+    q1: 'One quick question before you see your result: while solving, did you think of emptying squares?',
+    q1o: ['Yes, from the start', 'Yes, along the way', 'No'],
+    clicks: 'clicks', filled: 'filled', emptied: 'emptied',
+    solve: (A, list) => `<strong>Solution:</strong> The shortest solution takes <strong>${A.opt} clicks</strong>: empty the squares marked red, ${list}. Filling squares only takes <strong>${A.add} clicks</strong>.`,
+    q2: 'How strongly did this exercise make you aware that you yourself tend to add rather than remove?',
+    s1: '1 = not at all', s5: '5 = very strongly',
+    copy: 'Copy result', copied: 'Copied', copyFail: 'Selected, press Ctrl+C', copyNote: 'Answer the question first',
+    again: 'New round', logBtn: 'Log', noClicks: 'No clicks',
+    variant: { zeit: 'Time pressure', klicks: 'Few clicks' },
+    pattern: { '1d': 'Original pattern Fig. 1d', '1c': 'Original pattern Fig. 1c', 'eigen': 'Own pattern' },
+    source: { orig: 'Pattern from the study by Adams, Converse, Hales and Klotz (Nature, 2021), Fig. ', eigen: 'Own pattern based on the principle of the study by Adams, Converse, Hales and Klotz (Nature, 2021).' },
+    res: { head: 'Symmetry Challenge', variant: 'Variant', time: 'Time', gaveUp: 'GAVE UP after', clicks: 'Clicks', short: 'shortest solution', q1: 'Thought of emptying', q2: 'Made aware (1–5)', seq: 'Sequence' },
+    gridLabel: 'Pattern, 10 by 10 squares, columns A to J, rows 1 to 10', cell: 'Square'
+  }
+};
+
+// Zufällige Pseudonyme: Adjektiv + Tier + Accessoire (je Sprache rund 250'000 Kombinationen)
+const NAMES = {
+  de: {
+    adj: ['anonym', 'flink', 'heiter', 'mutig', 'schlau', 'verschlafen', 'neugierig', 'gemütlich', 'tapfer', 'fröhlich',
+      'gelassen', 'kühn', 'listig', 'munter', 'pfiffig', 'quirlig', 'ruhig', 'sanft', 'schüchtern', 'sportlich',
+      'stolz', 'vergnügt', 'verträumt', 'wachsam', 'weis', 'zufrieden', 'eifrig', 'elegant', 'emsig', 'fleissig',
+      'freundlich', 'geduldig', 'gewitzt', 'höflich', 'kreativ', 'lässig', 'lustig', 'mysteriös', 'nachdenklich', 'optimistisch',
+      'pünktlich', 'rätselhaft', 'redselig', 'rebellisch', 'schick', 'schwungvoll', 'singend', 'tanzend', 'unerschrocken', 'unauffällig',
+      'verwegen', 'vornehm', 'wählerisch', 'zerstreut', 'zuversichtlich', 'flauschig', 'kuschelig', 'struppig', 'gestreift', 'gepunktet',
+      'kariert', 'gutgelaunt', 'hungrig', 'leis', 'müd', 'summend', 'pfeifend', 'philosophisch', 'diskret', 'geheimnisvoll',
+      'abenteuerlustig', 'gründlich', 'charmant', 'bescheiden', 'entspannt', 'schlagfertig', 'tiefenentspannt', 'musikalisch', 'unermüdlich', 'wissbegierig'],
+    animals: {
+      n: ['Dromedar', 'Erdmännchen', 'Faultier', 'Gürteltier', 'Känguru', 'Krokodil', 'Lama', 'Murmeltier', 'Nashorn', 'Nilpferd',
+        'Eichhörnchen', 'Pony', 'Zebra', 'Wiesel', 'Rentier', 'Chamäleon', 'Okapi', 'Alpaka', 'Gnu', 'Seepferdchen',
+        'Kaninchen', 'Streifenhörnchen', 'Schnabeltier', 'Walross', 'Glühwürmchen', 'Hermelin', 'Mammut', 'Opossum'],
+      m: ['Elefant', 'Pinguin', 'Biber', 'Dachs', 'Fuchs', 'Igel', 'Koala', 'Luchs', 'Otter', 'Panda',
+        'Papagei', 'Pelikan', 'Steinbock', 'Tukan', 'Uhu', 'Waschbär', 'Wal', 'Flamingo', 'Hamster', 'Kolibri',
+        'Leguan', 'Maulwurf', 'Seehund', 'Specht', 'Tapir', 'Delfin', 'Gepard', 'Hirsch', 'Siebenschläfer', 'Wombat',
+        'Kakadu', 'Albatros', 'Bär', 'Frosch', 'Hase', 'Löwe', 'Tiger', 'Oktopus', 'Bernhardiner', 'Kranich'],
+      f: ['Giraffe', 'Gämse', 'Eule', 'Ente', 'Gazelle', 'Hummel', 'Katze', 'Libelle', 'Möwe', 'Robbe',
+        'Schildkröte', 'Schnecke', 'Ameise', 'Antilope', 'Biene', 'Krabbe', 'Meise', 'Qualle', 'Forelle', 'Wachtel',
+        'Lerche', 'Elster', 'Raupe', 'Spitzmaus', 'Fledermaus', 'Maus', 'Taube', 'Hyäne']
+    },
+    extra: ['mit Hut', 'mit Sonnenbrille', 'mit Fliege', 'mit Schal', 'mit Regenschirm', 'mit Monokel', 'mit Schnauz', 'im Pyjama',
+      'auf Rollschuhen', 'mit Skateboard', 'mit Wanderstock', 'mit Taschenlampe', 'mit Rucksack', 'mit Ukulele', 'mit Fernglas', 'mit Zylinder',
+      'mit Badekappe', 'mit Gummistiefeln', 'mit Kompass', 'mit Thermoskanne', 'im Ruderboot', 'auf dem Velo', 'mit Lesebrille', 'mit Stirnband',
+      'mit Kochmütze', 'mit Federboa', 'mit Sackmesser', 'mit Zipfelmütze', 'mit Fliegerbrille', 'mit Laterne', 'mit Blockflöte', 'im Liegestuhl']
+  },
+  en: {
+    adj: ['Anonymous', 'Nimble', 'Cheerful', 'Brave', 'Clever', 'Sleepy', 'Curious', 'Cosy', 'Valiant', 'Happy',
+      'Calm', 'Bold', 'Cunning', 'Lively', 'Witty', 'Bubbly', 'Quiet', 'Gentle', 'Shy', 'Sporty',
+      'Proud', 'Jolly', 'Dreamy', 'Watchful', 'Wise', 'Contented', 'Eager', 'Elegant', 'Busy', 'Diligent',
+      'Friendly', 'Patient', 'Crafty', 'Polite', 'Creative', 'Laid-back', 'Funny', 'Mysterious', 'Thoughtful', 'Optimistic',
+      'Punctual', 'Puzzling', 'Chatty', 'Rebellious', 'Dapper', 'Spirited', 'Singing', 'Dancing', 'Fearless', 'Inconspicuous',
+      'Daring', 'Posh', 'Picky', 'Absent-minded', 'Confident', 'Fluffy', 'Cuddly', 'Scruffy', 'Striped', 'Spotted',
+      'Checkered', 'Good-humoured', 'Hungry', 'Whispering', 'Drowsy', 'Humming', 'Whistling', 'Philosophical', 'Discreet', 'Enigmatic',
+      'Adventurous', 'Thorough', 'Charming', 'Modest', 'Relaxed', 'Quick-witted', 'Unflappable', 'Musical', 'Tireless', 'Inquisitive'],
+    animals: ['Dromedary', 'Meerkat', 'Sloth', 'Armadillo', 'Kangaroo', 'Crocodile', 'Llama', 'Marmot', 'Rhino', 'Hippo',
+      'Squirrel', 'Pony', 'Zebra', 'Lemur', 'Reindeer', 'Chameleon', 'Okapi', 'Alpaca', 'Gnu', 'Seahorse',
+      'Rabbit', 'Chipmunk', 'Platypus', 'Walrus', 'Firefly', 'Stoat', 'Mammoth', 'Opossum', 'Elephant', 'Penguin',
+      'Beaver', 'Badger', 'Fox', 'Hedgehog', 'Koala', 'Lynx', 'Otter', 'Panda', 'Parrot', 'Pelican',
+      'Ibex', 'Toucan', 'Eagle Owl', 'Raccoon', 'Whale', 'Flamingo', 'Hamster', 'Hummingbird', 'Iguana', 'Mole',
+      'Seal', 'Woodpecker', 'Tapir', 'Dolphin', 'Cheetah', 'Stag', 'Dormouse', 'Wombat', 'Cockatoo', 'Albatross',
+      'Bear', 'Frog', 'Hare', 'Lion', 'Tiger', 'Octopus', 'St Bernard', 'Crane', 'Giraffe', 'Chamois',
+      'Owl', 'Duck', 'Gazelle', 'Bumblebee', 'Cat', 'Dragonfly', 'Seagull', 'Sea Lion', 'Tortoise', 'Snail',
+      'Ant', 'Antelope', 'Bee', 'Crab', 'Robin', 'Jellyfish', 'Trout', 'Quail', 'Lark', 'Magpie',
+      'Caterpillar', 'Vole', 'Gecko', 'Mouse', 'Dove', 'Hyena'],
+    extra: ['with a hat', 'in sunglasses', 'with a bow tie', 'with a scarf', 'with an umbrella', 'with a monocle', 'with a moustache', 'in pyjamas',
+      'on roller skates', 'with a skateboard', 'with a walking stick', 'with a torch', 'with a backpack', 'with a ukulele', 'with binoculars', 'in a top hat',
+      'in a swimming cap', 'in wellies', 'with a compass', 'with a thermos', 'in a rowing boat', 'on a bicycle', 'with reading glasses', 'with a headband',
+      'in a chef’s hat', 'with a feather boa', 'with a Swiss army knife', 'in a bobble hat', 'in aviator goggles', 'with a lantern', 'with a kazoo', 'in a deckchair']
+  }
+};
+
+const $ = id => document.getElementById(id);
+const gridEl = $('grid'), timeEl = $('time'), statusEl = $('status'), nameEl = $('name');
+let lang = 'de', cfg = { variant: 'zeit', pat: '1d' }, S = [], A = null, statusKey = 'ready', runName = '', suggestion = '';
+let g = new Array(N * N).fill(false), t0 = 0, endT = 0, raf = 0, log = [], state = 'ready', timer = 0, quitArmed = 0, gaveUp = false, q1 = -1, q2 = 0;
+
+const T = () => L[lang];
+const pad = (n, l) => String(n).padStart(l, '0');
+const fmt = ms => { ms = Math.max(0, Math.floor(ms)); return pad(Math.floor(ms / 60000), 2) + ':' + pad(Math.floor(ms / 1000) % 60, 2) + T().dec + pad(ms % 1000, 3); };
+const sec = ms => (Math.floor(ms) / 1000).toFixed(3).replace('.', T().dec) + ' s';
+const pos = i => COLS[i % N] + (Math.floor(i / N) + 1);
+const setState = s => { state = s; document.body.dataset.state = s; };
+const setStatus = k => { statusKey = k; const v = T().status[k]; statusEl.textContent = typeof v === 'object' ? v[cfg.variant] : v; };
+const hashFor = l => '#' + [cfg.variant, cfg.pat].concat(l === 'en' ? ['en'] : []).join('-');
+
+gridEl.innerHTML = Array.from({ length: N * N }, (_, i) => `<button class="c" data-i="${i}" disabled></button>`).join('');
+const cells = [...gridEl.children];
+$('xl').innerHTML = [...COLS].map(ch => `<span>${ch}</span>`).join('');
+$('yl').innerHTML = Array.from({ length: N }, (_, r) => `<span>${r + 1}</span>`).join('');
+
+const paint = i => { cells[i].classList.toggle('on', g[i]); cells[i].setAttribute('aria-pressed', g[i]); };
+const paintAll = () => cells.forEach((_, i) => paint(i));
+
+// Jedes Feld gehört mit seinen 3 Spiegelbildern zu einer Vierergruppe.
+function analyse(P) {
+  let opt = 0, add = 0; const extra = [];
+  for (let r = 0; r < N / 2; r++) for (let c = 0; c < N / 2; c++) {
+    const o = [r * N + c, r * N + N - 1 - c, (N - 1 - r) * N + c, (N - 1 - r) * N + N - 1 - c];
+    const f = o.filter(i => P[i]).length;
+    if (f % 4) { opt += Math.min(f, 4 - f); add += 4 - f; if (f < 2) extra.push(...o.filter(i => P[i])); }
+  }
+  return { opt, add, extra: extra.sort((a, b) => a - b) };
+}
+
+function symmetric() {
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const v = g[r * N + c];
+    if (v !== g[r * N + (N - 1 - c)] || v !== g[(N - 1 - r) * N + c]) return false;
+  }
+  return true;
+}
+
+function parseHash() {
+  const t = location.hash.slice(1).toLowerCase().split('-');
+  return { variant: t.includes('klicks') ? 'klicks' : 'zeit', pat: t.find(x => PATTERNS[x]) || '1d', lang: t.includes('en') ? 'en' : 'de' };
+}
+
+function loadPattern() {
+  document.body.dataset.variant = cfg.variant;
+  S = PATTERNS[cfg.pat].join('').split('').map(ch => ch === '#');
+  A = analyse(S);
+  $('mini').innerHTML = S.map((on, i) => `<i class="${A.extra.includes(i) ? 'x' : on ? 'on' : ''}"></i>`).join('');
+}
+
+const rnd = n => { try { return crypto.getRandomValues(new Uint32Array(1))[0] % n; } catch (err) { return Math.floor(Math.random() * n); } };
+function pseudonym() {
+  const D = NAMES[lang], x = D.extra[rnd(D.extra.length)];
+  if (lang === 'en') return D.adj[rnd(D.adj.length)] + ' ' + D.animals[rnd(D.animals.length)] + ' ' + x;
+  const beasts = Object.entries(D.animals).flatMap(([gd, list]) => list.map(a => [a, gd]));
+  const [a, gd] = beasts[rnd(beasts.length)], adj = D.adj[rnd(D.adj.length)] + { m: 'er', f: 'e', n: 'es' }[gd];
+  return adj[0].toUpperCase() + adj.slice(1) + ' ' + a + ' ' + x;
+}
+const suggest = () => { suggestion = pseudonym(); nameEl.value = suggestion; nameEl.classList.add('suggested'); $('nameErr').hidden = true; };
+
+function updateCopyBtn() { $('copy').disabled = !q2; $('copy').textContent = q2 ? T().copy : T().copyNote; }
+
+function renderTexts() {
+  const D = T();
+  document.documentElement.lang = lang;
+  document.title = D.title;
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = D[el.dataset.t]; });
+  gridEl.setAttribute('aria-label', D.gridLabel);
+  cells.forEach((b, i) => b.setAttribute('aria-label', D.cell + ' ' + pos(i)));
+  $('rules').innerHTML = D.rules[cfg.variant].map(r => `<li>${r}</li>`).join('');
+  $('runtext').textContent = D.run[cfg.variant];
+  $('q1').innerHTML = D.q1o.map((o, k) => `<button class="opt" data-v="${k}" aria-pressed="${q1 === k}">${o}</button>`).join('');
+  $('source').textContent = cfg.pat === 'eigen' ? D.source.eigen : D.source.orig + cfg.pat + '.';
+  document.querySelectorAll('.lang a').forEach(a => {
+    a.setAttribute('aria-current', String(a.dataset.lang === lang));
+    a.href = hashFor(a.dataset.lang);
+  });
+  $('quit').textContent = quitArmed ? D.quitSure : D.quit;
+  setStatus(statusKey);
+  if (state !== 'run') timeEl.textContent = fmt(state === 'q1' || state === 'done' ? endT : 0);
+  updateCopyBtn();
+  if (state === 'done') renderResults();
+}
+
+function renderResults() {
+  const D = T(), R = D.res, adds = log.filter(l => l.add).length;
+  $('nClicks').textContent = log.length;
+  $('nAdd').textContent = adds;
+  $('nRem').textContent = log.length - adds;
+  $('solvetext').innerHTML = D.solve(A, A.extra.map(pos).join(', '));
+  $('log').innerHTML = log.length ? log.map((l, k) =>
+    `<li><span>${k + 1}.</span><b>${l.add ? '+' : '−'}</b><span>${pos(l.i)} ${l.add ? D.filled : D.emptied}</span><span>${sec(l.t)}</span></li>`).join('')
+    : `<li><span>${D.noClicks}</span></li>`;
+  $('restext').value = [
+    R.head + ' – ' + (runName || '–'),
+    R.variant + ': ' + D.variant[cfg.variant] + ' · ' + D.pattern[cfg.pat] + ' (' + hashFor(lang) + ')',
+    (gaveUp ? R.gaveUp + ' ' : R.time + ': ') + fmt(endT) + ' (' + Math.floor(endT) + ' ms)',
+    R.clicks + ': ' + log.length + ' (' + D.filled + ' ' + adds + ', ' + D.emptied + ' ' + (log.length - adds) + ') · ' + R.short + ': ' + A.opt,
+    R.q1 + ': ' + (q1 >= 0 ? D.q1o[q1] : '–'),
+    R.q2 + ': ' + (q2 || '–'),
+    R.seq + ': ' + (log.map(l => (l.add ? '+' : '−') + pos(l.i) + ' @' + sec(l.t)).join(', ') || '–')
+  ].join('\n');
+}
+
+function tick() { timeEl.textContent = fmt(performance.now() - t0); raf = requestAnimationFrame(tick); }
+
+// Startzustand: leeres Raster, frei klickbar zum Üben (wird nicht gezählt)
+function toReady() {
+  clearTimeout(timer);
+  const p = parseHash();
+  cfg = { variant: p.variant, pat: p.pat };
+  loadPattern();
+  g = new Array(N * N).fill(false);
+  paintAll();
+  cells.forEach(b => { b.disabled = false; b.classList.remove('add', 'rem'); });
+  log = []; q1 = -1; q2 = 0; gaveUp = false;
+  document.querySelectorAll('#q2 .opt').forEach(o => o.setAttribute('aria-pressed', 'false'));
+  $('restext').hidden = true;
+  $('logbox').hidden = true;
+  $('logbtn').setAttribute('aria-expanded', 'false');
+  $('go').disabled = false;
+  $('count').textContent = '3';
+  setState('ready');
+  statusKey = 'ready';
+  renderTexts();
+}
+
+function begin() {
+  g = S.slice();
+  paintAll();
+  cells.forEach(b => { b.disabled = false; });
+  log = [];
+  setState('run');
+  setStatus('run');
+  t0 = performance.now();
+  tick();
+}
+
+$('go').addEventListener('click', () => {
+  if (state !== 'ready') return;
+  if (!nameEl.value.trim()) { $('nameErr').hidden = false; nameEl.focus(); return; }
+  runName = nameEl.value.trim();
+  $('go').disabled = true;
+  cells.forEach(b => { b.disabled = true; });
+  if (cfg.variant === 'klicks') { begin(); return; }
+  setState('count');
+  setStatus('count');
+  let n = 3;
+  const step = () => {
+    if (n === 0) { begin(); return; }
+    const el = $('count');
+    el.textContent = n;
+    el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+    n--;
+    timer = setTimeout(step, 800);
+  };
+  step();
+});
+
+gridEl.addEventListener('click', e => {
+  const b = e.target.closest('.c');
+  if (!b) return;
+  if (state === 'ready') { const k = +b.dataset.i; g[k] = !g[k]; paint(k); return; }
+  if (state !== 'run') return;
+  const t = performance.now() - t0;
+  const i = +b.dataset.i;
+  g[i] = !g[i];
+  paint(i);
+  log.push({ i, add: g[i], t });
+  if (symmetric()) finish(t, false);
+});
+
+function finish(t, gu) {
+  cancelAnimationFrame(raf);
+  endT = t; gaveUp = gu; q1 = -1; q2 = 0;
+  cells.forEach(b => { b.disabled = true; });
+  setState('q1');
+  statusKey = gu ? 'quit' : 'done';
+  renderTexts();
+}
+
+$('q1').addEventListener('click', e => {
+  const b = e.target.closest('.opt');
+  if (!b || state !== 'q1') return;
+  q1 = +b.dataset.v;
+  cells.forEach((c, i) => {
+    c.classList.toggle('add', g[i] && !S[i]);
+    c.classList.toggle('rem', !g[i] && S[i]);
+  });
+  setState('done');
+  renderTexts();
+});
+
+$('q2').addEventListener('click', e => {
+  const b = e.target.closest('.opt');
+  if (!b || state !== 'done') return;
+  q2 = +b.dataset.v;
+  document.querySelectorAll('#q2 .opt').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+  updateCopyBtn();
+  renderResults();
+});
+
+$('quit').addEventListener('click', () => {
+  if (state !== 'run') return;
+  if (quitArmed) { clearTimeout(quitArmed); quitArmed = 0; $('quit').textContent = T().quit; finish(performance.now() - t0, true); return; }
+  $('quit').textContent = T().quitSure;
+  quitArmed = setTimeout(() => { quitArmed = 0; $('quit').textContent = T().quit; }, 3000);
+});
+
+$('copy').addEventListener('click', async () => {
+  const ta = $('restext'), btn = $('copy');
+  try { await navigator.clipboard.writeText(ta.value); btn.textContent = T().copied; }
+  catch (err) { ta.hidden = false; ta.focus(); ta.select(); btn.textContent = T().copyFail; }
+  setTimeout(updateCopyBtn, 2500);
+});
+
+$('logbtn').addEventListener('click', () => {
+  const box = $('logbox'), open = box.hidden;
+  box.hidden = !open;
+  $('logbtn').setAttribute('aria-expanded', String(open));
+});
+
+$('again').addEventListener('click', toReady);
+
+nameEl.addEventListener('focus', () => { if (nameEl.classList.contains('suggested')) setTimeout(() => nameEl.select(), 0); });
+nameEl.addEventListener('input', () => { nameEl.classList.toggle('suggested', nameEl.value === suggestion); $('nameErr').hidden = true; });
+nameEl.addEventListener('blur', () => { if (!nameEl.value.trim()) { nameEl.value = suggestion; nameEl.classList.add('suggested'); } });
+
+addEventListener('hashchange', () => {
+  const p = parseHash();
+  if (state === 'ready') { cfg = { variant: p.variant, pat: p.pat }; loadPattern(); }
+  if (p.lang !== lang) {
+    lang = p.lang;
+    if (state === 'ready' && nameEl.classList.contains('suggested')) suggest();
+  }
+  renderTexts();
+});
+
+lang = parseHash().lang;
+suggest();
+toReady();
+}
+</script>
+</body>
+</html>
