@@ -7,7 +7,7 @@ A small browser app for running the **grid symmetry task** from Adams, Converse,
 - Variant, pattern and language are chosen through the link, so a facilitator can hand different groups different versions
 - Nothing is stored or sent anywhere. Participants copy their result and paste it into the chat themselves.
 
-**Try it:** <https://swisskauboy.github.io/symmetrie-challenge/>
+**Try it:** <https://aragost.com/symmetrie-challenge/> (German) · <https://aragost.com/symmetrie-challenge/#zeit-1d-en> (English)
 
 **Background article (LinkedIn):** <https://lnkd.in/p/erQrRmV3>
 
@@ -47,7 +47,7 @@ Or, in the paper's words: "Defaulting to searches for additive changes may be on
 
 ### Why this matters in organisations
 
-New processes, approval steps, reports, meetings, tools and features are easy to add and rarely removed. Each addition seems reasonable on its own; together they produce the overloaded calendars and red tape everyone complains about. Leidy Klotz develops this argument for design, organisations and everyday life in his book *Subtract: The Untapped Science of Less* (2021). The LinkedIn article linked above applies it to organisations and agile ways of working.
+New processes, approval steps, reports, meetings, tools and features are easy to add and rarely removed. Each addition seems reasonable on its own; together they produce the overloaded calendars and red tape everyone complains about. Leidy Klotz develops this argument for design, organisations and everyday life in his book *Subtract: The Untapped Science of Less* (2021). For more background, see the LinkedIn article linked above.
 
 The point of this exercise is not to prove the effect scientifically. It is to let people **experience** it in about two minutes, so that the discussion afterwards starts from their own behaviour rather than from a slide.
 
@@ -98,7 +98,7 @@ The time-pressure variant is a hypothesis, not a replication. Time pressure may 
 After the round:
 
 - **Question 1, before the result is shown:** "While solving, did you think of emptying squares?" (yes, from the start / yes, along the way / no)
-- **Result:** time, clicks, how many squares were filled and emptied, and the grid with added squares in red and removed squares outlined
+- **Result:** time, clicks, how many squares were filled and emptied, and the grid with added squares in orange and removed squares outlined
 - **Solution:** the shortest solution and how many clicks adding alone would have taken
 - **Question 2:** "How strongly did this exercise make you aware that you yourself tend to add rather than remove?" (1–5)
 - **Copy result:** a short text block with name, variant, pattern, time, clicks, both answers and the full click log with timestamps, ready to paste into Teams, Zoom or Slack chat
@@ -137,9 +137,10 @@ Results from small groups are anecdotes, not data. They are still a good startin
 ## Technical notes
 
 - **Run locally:** download `index.html` and open it in any current browser (Chrome, Edge, Firefox, Safari).
-- **Host it:** any static web hosting works. This repository is published with GitHub Pages.
-- **Privacy:** no cookies, no analytics, no server. The only external request is the *Libre Franklin* font from Google Fonts; without it the page falls back to the system font. Names and results stay in the participant's browser until they copy them.
-- **Layout:** fits on one screen on a laptop or desktop (tested down to 1280 × 720 and 1366 × 650) and stacks vertically on phones. Light and dark mode follow the system setting.
+- **Host it:** the live version runs on [aragost.com](https://aragost.com/symmetrie-challenge/). Any static web hosting works: upload `index.html` as a standalone file into its own folder. Don't paste it into a CMS page, which may strip the script.
+- **Fonts:** the page uses *Inter* and *Open Sans* and loads them from `/css/google-fonts.css` on the hosting site. If that file doesn't exist (e.g. when you open the file locally), the browser falls back to system fonts.
+- **Privacy:** no cookies, no analytics, no server, no requests to third parties. Names and results stay in the participant's browser until they copy them.
+- **Layout:** fits on one screen on a laptop or desktop (tested down to 1280 × 720 and 1366 × 650) and stacks vertically on phones. The design follows the aragost corporate look (light mode only). A small link at the top leads back to aragost.com; it is hidden while the clock runs so nobody leaves mid-task.
 
 ## References
 

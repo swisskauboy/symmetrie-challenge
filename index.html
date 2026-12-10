@@ -4,112 +4,114 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Symmetrie-Challenge</title>
-<meta name="claude:search" content="A bilingual German and English puzzle page where a participant makes a 10 by 10 grid pattern mirror-symmetric on both axes by clicking cells to fill or empty them; columns are lettered A to J, rows numbered 1 to 10, and dashed red lines mark the mirror axes. Flag buttons switch the language, and the link chooses a timed version with a large millisecond stopwatch or a fewest-clicks version, and one of several patterns. Four numbered steps lead in: read the rules, practise clicking in the empty grid, enter a name prefilled with a random funny animal pseudonym. Afterwards two reflection questions, the shortest solution and a copyable result are shown. Also called the Symmetry Challenge, headed Mirror, Mirror; resembles a psychology lab task or a symmetry puzzle.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<meta name="claude:search" content="A bilingual German and English puzzle page where a participant makes a 10 by 10 grid pattern mirror-symmetric on both axes by clicking cells to fill or empty them; columns are lettered A to J, rows numbered 1 to 10, and dashed orange lines mark the mirror axes. Flag buttons switch the language, a small link leads back to the aragost.com website, and the link chooses a timed version with a large millisecond stopwatch or a fewest-clicks version, and one of several patterns. Four numbered steps lead in: read the rules, practise clicking in the empty grid, enter a name prefilled with a random funny animal pseudonym. Afterwards two reflection questions, the shortest solution and a copyable result are shown. Also called the Symmetry Challenge, headed Mirror, Mirror; resembles a psychology lab task or a symmetry puzzle.">
+<link rel="stylesheet" href="/css/google-fonts.css">
 <style>
 /*
-VOICE: ruhig und sachlich, wie ein Testbogen im Labor
+VOICE: sachlich und freundlich, im Corporate Look von aragost
 IDEA: Prüfbogen mit Rasterfeld und Stoppuhr
-PICTURE: das beschriftete 10x10-Raster mit Spiegelachsen, daneben die grosse Stoppuhr
-COLOUR and TYPE: zartrosa Grund, Tinte, Petrol für gefüllte Felder, Weinrot als Akzent; Libre Franklin
-LAYOUT: Raster links so hoch wie das Fenster, rechts Titel mit Sprachwahl, Uhr, Steuerung; schmal gestapelt
+PICTURE: das beschriftete 10x10-Raster mit orangen Spiegelachsen, daneben die grosse Stoppuhr
+COLOUR and TYPE: aragost-Blau #245574 und -Orange #f7af4b auf #fffaf7; Inter für Titel, Uhr, Zahlen, Buttons; Open Sans für Text
+LAYOUT: Raster links so hoch wie das Fenster; rechts Rücklink und Sprachwahl, Titel, Uhr, Steuerung; schmal gestapelt
 */
-:root{color-scheme:light dark;
-  --bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#6b5f5a,#b3a59e);
-  --cell:light-dark(#fff8f5,#2a201c);--line:light-dark(#e9c4ba,#3d302a);--card:light-dark(#fff1ec,#241b17);
-  --fill:light-dark(#0d7680,#2fa6ae);--acc:light-dark(#990f3d,#ff6b8f);
+:root{color-scheme:light;
+  --bg:#fffaf7;--ink:#242c31;--mute:#46505a;--blue:#245574;--blue2:#1170ab;--orange:#f7af4b;--orange-d:#aa7223;
+  --card:#f4f4f4;--line:#e9e9e9;--white:#fdfdfd;
+  --head:'Inter','Trebuchet MS',Verdana,sans-serif;--body:'Open Sans',sans-serif;
   --pad:clamp(16px,2.5vw,32px);--bs:min(590px,calc(100dvh - 2 * var(--pad)))}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip}
 .band{padding:var(--pad) max(4vw,16px)}
 .stage{display:grid;grid-template-columns:minmax(0,var(--bs)) minmax(340px,560px);gap:clamp(24px,4vw,56px);align-items:start;justify-content:center;max-width:1240px;margin:0 auto}
-.side{display:flex;flex-direction:column;gap:14px;container-type:inline-size}
-.head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
-h1{font-size:clamp(26px,2.6vw,34px);line-height:1.05;font-weight:800;margin:0}
+.side{display:flex;flex-direction:column;gap:12px;container-type:inline-size}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px}
+.back{display:inline-flex;align-items:center;min-height:40px;font-size:14px;color:var(--mute);text-decoration:none}
+.back:hover{color:var(--blue2);text-decoration:underline}
+body:is([data-state=count],[data-state=run]) .back{visibility:hidden}
+h1{font-family:var(--head);font-weight:800;color:var(--blue);font-size:clamp(26px,2.6vw,34px);line-height:1.05;margin:0}
 body[data-state=done] h1{display:none}
 .lang{display:flex;gap:6px;margin-left:auto}
-.lang a{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;border-radius:999px;border:2px solid transparent;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
-.lang a[aria-current=true]{border-color:var(--ink)}
-.lang a:hover{background:var(--card)}
+.lang a{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 10px;border-radius:8px;border:2px solid transparent;color:var(--ink);text-decoration:none;font:700 14px var(--head)}
+.lang a[aria-current=true]{border-color:var(--blue);color:var(--blue)}
+.lang a:hover{background:var(--card);color:var(--blue2)}
 .lang svg{height:16px;width:auto;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
 .board{display:grid;grid-template-columns:22px minmax(0,1fr);grid-template-rows:22px auto;gap:6px;width:100%}
-.xl,.yl{display:grid;gap:3px;font-size:14px;font-weight:600;color:var(--mute);line-height:1;user-select:none}
+.xl,.yl{display:grid;gap:3px;font:700 14px/1 var(--head);color:var(--mute);user-select:none}
 .xl{grid-column:2;grid-row:1;grid-template-columns:repeat(10,minmax(0,1fr));padding:0 3px;text-align:center;align-items:end}
 .yl{grid-column:1;grid-row:2;grid-template-rows:repeat(10,minmax(0,1fr));padding:3px 0;align-items:center;justify-items:end}
 .field{grid-column:2;grid-row:2;position:relative;aspect-ratio:1}
 #grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;width:100%;height:100%;padding:3px;background:var(--line);border-radius:8px}
-.c{appearance:none;border:0;border-radius:3px;background:var(--cell);padding:0;margin:0;cursor:pointer;touch-action:manipulation;transition:background .06s}
+.c{appearance:none;border:0;border-radius:3px;background:var(--white);padding:0;margin:0;cursor:pointer;touch-action:manipulation;transition:background .06s}
 .c:disabled{cursor:default;opacity:1}
-.c.on{background:var(--fill)}
-.c.add{background:var(--acc)}
-.c.rem{outline:2px dashed var(--fill);outline-offset:-6px}
-.c:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.c.on{background:var(--blue)}
+.c.add{background:var(--orange)}
+.c.rem{outline:2px dashed var(--blue);outline-offset:-6px}
+.c:focus-visible{outline:3px solid var(--orange);outline-offset:-3px}
 .cover{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:var(--card);border:2px dashed var(--line);border-radius:8px}
-#count{font-size:clamp(96px,22vw,180px);font-weight:800;line-height:1;color:var(--acc)}
+#count{font:900 clamp(96px,22vw,180px)/1 var(--head);color:var(--orange-d)}
 body[data-state=count] #count{animation:pop .8s ease-out}
 body:not([data-state=count]) .cover{display:none}
 @keyframes pop{from{transform:scale(1.4);opacity:.2}to{transform:none;opacity:1}}
 .axes{position:absolute;inset:-14px;z-index:1;pointer-events:none}
 .axes i{position:absolute}
-.axes .v{left:50%;top:0;bottom:0;border-left:3px dashed var(--acc);transform:translateX(-1.5px)}
-.axes .h{top:50%;left:0;right:0;border-top:3px dashed var(--acc);transform:translateY(-1.5px)}
+.axes .v{left:50%;top:0;bottom:0;border-left:3px dashed var(--orange);transform:translateX(-1.5px)}
+.axes .h{top:50%;left:0;right:0;border-top:3px dashed var(--orange);transform:translateY(-1.5px)}
 .axes.sm{inset:-6px}.axes.sm .v{border-left-width:2px;transform:translateX(-1px)}.axes.sm .h{border-top-width:2px;transform:translateY(-1px)}
-#time{font-weight:800;font-size:min(56px,11cqi);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+#time{font-family:var(--head);font-weight:800;font-size:min(56px,11cqi);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap;color:var(--ink)}
 body[data-state=run] #time{font-size:min(112px,17cqi)}
-body[data-state=done] #time,body[data-state=q1] #time{color:var(--acc)}
+body[data-state=done] #time,body[data-state=q1] #time{color:var(--orange-d)}
 body[data-variant=klicks]:is([data-state=ready],[data-state=count],[data-state=run]) #time{display:none}
-#status{margin:8px 0 0;color:var(--mute);font-weight:600}
+#status{margin:8px 0 0;color:var(--mute);font-weight:700}
 #status:empty{display:none}
 body[data-variant=klicks][data-state=ready] .clock{display:none}
 .panel{font-size:15px}
 .panel>section{display:none}
 body[data-state=ready] .s-ready,body[data-state=count] .s-ready,body[data-state=run] .s-run,body[data-state=q1] .s-q1,body[data-state=done] .s-done{display:block}
-h2{font-size:18px;line-height:1.3;margin:0 0 12px}
-.q{font-weight:700;line-height:1.35;margin:14px 0 8px}
+h2{font:700 18px/1.3 var(--head);color:var(--blue);margin:0 0 12px}
+.q{font:700 16px/1.35 var(--head);color:var(--blue);margin:14px 0 8px}
 p{margin:0}
-.steps{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:13px}
 .steps>li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start}
-.num{width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:15px;line-height:1}
+.num{width:30px;height:30px;border-radius:50%;background:var(--blue);color:var(--white);display:grid;place-items:center;font:800 15px/1 var(--head)}
 .steps .row{margin-top:0}
 .steps p[data-t=try]{padding-top:4px}
 ul.rules{margin:0;padding-left:18px}ul.rules li{margin:0 0 3px}ul.rules li:first-child{padding-top:4px}
-label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
-input{font:inherit;font-size:16px;min-height:44px;width:100%;max-width:460px;padding:8px 12px;border:2px solid var(--line);border-radius:8px;background:var(--cell);color:var(--ink)}
+label{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
+input{font:inherit;font-size:16px;min-height:44px;width:100%;max-width:460px;padding:8px 12px;border:2px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink)}
 input.suggested{color:var(--mute);font-style:italic}
-input:focus-visible,.btn:focus-visible,.opt:focus-visible,.link:focus-visible,.lang a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input:focus-visible,.btn:focus-visible,.opt:focus-visible,.link:focus-visible,.lang a:focus-visible,.back:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .note{font-size:14px;color:var(--mute);margin-top:4px}
-.err{color:var(--acc);font-weight:600;font-size:14px;margin-top:4px}
+.err{color:var(--blue);font-weight:700;font-size:14px;margin-top:4px}
 .row{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin-top:14px}
-.row .note{margin:0}
-.btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:800;font-size:17px;min-height:48px;padding:0 26px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);cursor:pointer}
-.btn:disabled{opacity:.35;cursor:default}
-.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);font-size:15px;padding:0 18px}
-.link{background:none;border:0;padding:0 4px;min-height:44px;font:inherit;color:var(--mute);text-decoration:underline;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:700 17px var(--head);min-height:48px;padding:0 24px;border:0;border-radius:8px;background:var(--blue);color:var(--white);cursor:pointer}
+.btn:hover:not(:disabled){background:var(--blue2)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent;color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue);font-size:15px;padding:0 18px}
+.btn.ghost:hover{background:var(--card);color:var(--blue2);box-shadow:inset 0 0 0 2px var(--blue2)}
+.link{background:none;border:0;padding:0 4px;min-height:44px;font:inherit;color:var(--blue2);text-decoration:underline;cursor:pointer}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
-.opt{font:inherit;font-weight:600;min-height:44px;min-width:44px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
-.opt[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.opt{font:700 15px var(--head);min-height:44px;min-width:44px;padding:0 16px;border-radius:8px;border:2px solid var(--blue);background:var(--white);color:var(--blue);cursor:pointer}
+.opt:hover{border-color:var(--blue2);color:var(--blue2)}
+.opt[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--white)}
 .scale{display:flex;justify-content:space-between;max-width:252px;font-size:13px;color:var(--mute);margin-top:4px}
 .stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin-bottom:12px}
-.stat b{display:block;font-size:32px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat b{display:block;font:800 32px/1.1 var(--head);font-variant-numeric:tabular-nums;color:var(--ink)}
 .stat span{color:var(--mute);font-size:14px}
 .sw{display:inline-block;width:13px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:6px}
-.sw.add{background:var(--acc)}.sw.rem{background:var(--cell);outline:2px dashed var(--fill);outline-offset:-2px}
+.sw.add{background:var(--orange)}.sw.rem{background:var(--white);outline:2px dashed var(--blue);outline-offset:-2px}
 .solve{display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:var(--card);border-radius:8px;padding:12px 14px}
 .solve p{flex:1 1 200px;line-height:1.45}
 .miniwrap{position:relative;width:96px;margin:6px;flex:none}
 .mini{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:1px;width:100%;aspect-ratio:1;padding:1px;background:var(--line);border-radius:3px}
-.mini i{background:var(--cell)}.mini i.on{background:var(--fill)}.mini i.x{background:var(--acc)}
-textarea{width:100%;font:13px/1.45 ui-monospace,Consolas,monospace;padding:8px;border:2px solid var(--line);border-radius:8px;background:var(--cell);color:var(--ink);resize:vertical;margin-top:12px}
+.mini i{background:var(--white)}.mini i.on{background:var(--blue)}.mini i.x{background:var(--orange)}
+textarea{width:100%;font:13px/1.45 ui-monospace,Consolas,monospace;padding:8px;border:2px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink);resize:vertical;margin-top:12px}
 #log{margin:12px 0 6px;padding:0;list-style:none;max-height:170px;overflow:auto;font-size:14px;font-variant-numeric:tabular-nums;border-top:1px solid var(--line)}
 #log li{display:flex;gap:10px;padding:3px 0;border-bottom:1px solid var(--line)}
 #log li b{width:1.2em;text-align:center}#log li span:last-child{margin-left:auto;white-space:nowrap}
 @media(max-width:760px){
-  .stage{grid-template-columns:minmax(0,1fr);gap:14px}
+  .stage{grid-template-columns:minmax(0,1fr);gap:12px}
   .side{display:contents}
-  .head{order:1}.clock{order:2}.board{order:3;max-width:590px}.panel{order:4}
+  .bar{order:0}h1{order:1}.clock{order:2}.board{order:3;max-width:590px}.panel{order:4}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -127,13 +129,14 @@ textarea{width:100%;font:13px/1.45 ui-monospace,Consolas,monospace;padding:8px;b
   </div>
 
   <div class="side">
-    <div class="head">
-      <h1 data-t="heading">Spieglein, Spieglein</h1>
+    <div class="bar">
+      <a class="back" id="back" href="https://aragost.com/de/">← aragost.com</a>
       <nav class="lang" aria-label="Sprache / Language">
         <a data-lang="de" href="#zeit-1d" aria-label="Deutsch"><svg viewBox="0 0 5 3" width="27" height="16" aria-hidden="true"><path fill="#000" d="M0 0h5v1H0z"/><path fill="#D00" d="M0 1h5v1H0z"/><path fill="#FFCE00" d="M0 2h5v1H0z"/></svg>DE</a>
         <a data-lang="en" href="#zeit-1d-en" aria-label="English"><svg viewBox="0 0 60 30" width="32" height="16" aria-hidden="true"><clipPath id="ukt"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#ukt)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg>EN</a>
       </nav>
     </div>
+    <h1 data-t="heading">Spieglein, Spieglein</h1>
 
     <div class="clock">
       <div id="time">00:00,000</div>
@@ -202,11 +205,11 @@ const L = {
     title: 'Symmetrie-Challenge', heading: 'Spieglein, Spieglein', dec: ',',
     rules: {
       zeit: ['Nach dem Start erscheint ein Muster aus 10 × 10 Feldern.',
-        'Mache es <strong>so schnell wie möglich symmetrisch</strong>: links = rechts und oben = unten. Die roten gestrichelten Linien sind die Spiegelachsen.',
+        'Mache es <strong>so schnell wie möglich symmetrisch</strong>: links = rechts und oben = unten. Die orangefarbenen gestrichelten Linien sind die Spiegelachsen.',
         'Ein Klick ändert ein Feld: leer wird gefüllt, gefüllt wird leer.',
         'Die Uhr stoppt automatisch, sobald das Muster symmetrisch ist.'],
       klicks: ['Nach dem Start erscheint ein Muster aus 10 × 10 Feldern.',
-        'Mache es perfekt symmetrisch, von links nach rechts und von oben nach unten. Die roten gestrichelten Linien sind die Spiegelachsen.',
+        'Mache es perfekt symmetrisch, von links nach rechts und von oben nach unten. Die orangefarbenen gestrichelten Linien sind die Spiegelachsen.',
         'Natürlich gibt es viele technisch korrekte Lösungen. Deine Aufgabe ist es aber, das Muster <strong>mit möglichst wenigen Mausklicks</strong> symmetrisch zu machen.',
         'Ein Klick ändert ein Feld: leer wird gefüllt, gefüllt wird leer.',
         'Die Aufgabe endet automatisch, sobald das Muster symmetrisch ist.']
@@ -218,12 +221,12 @@ const L = {
     status: { ready: '', count: 'Gleich geht es los',
       run: { zeit: 'Läuft …', klicks: 'Aufgabe läuft' }, done: { zeit: 'Symmetrisch! Uhr gestoppt.', klicks: 'Symmetrisch!' },
       quit: 'Abgebrochen, Muster nicht symmetrisch' },
-    run: { zeit: 'Mache das Muster symmetrisch: links = rechts und oben = unten (rote Achsen).', klicks: 'Mache das Muster symmetrisch, mit möglichst wenigen Klicks.' },
+    run: { zeit: 'Mache das Muster symmetrisch: links = rechts und oben = unten (orangefarbene Achsen).', klicks: 'Mache das Muster symmetrisch, mit möglichst wenigen Klicks.' },
     quit: 'Aufgeben', quitSure: 'Wirklich aufgeben? Nochmals klicken',
     q1: 'Kurze Frage, bevor du dein Ergebnis siehst: Hast du während der Aufgabe daran gedacht, Felder zu leeren?',
     q1o: ['Ja, von Anfang an', 'Ja, erst unterwegs', 'Nein'],
     clicks: 'Klicks', filled: 'gefüllt', emptied: 'geleert',
-    solve: (A, list) => `<strong>Auflösung:</strong> Die kürzeste Lösung braucht <strong>${A.opt} Klicks</strong>: die rot markierten Felder ${list} leeren. Wer nur Felder füllt, braucht <strong>${A.add} Klicks</strong>.`,
+    solve: (A, list) => `<strong>Auflösung:</strong> Die kürzeste Lösung braucht <strong>${A.opt} Klicks</strong>: die orange markierten Felder ${list} leeren. Wer nur Felder füllt, braucht <strong>${A.add} Klicks</strong>.`,
     q2: 'Wie stark hat dir die Übung bewusst gemacht, dass du selbst eher hinzufügst als wegnimmst?',
     s1: '1 = gar nicht', s5: '5 = sehr stark',
     copy: 'Ergebnis kopieren', copied: 'Kopiert', copyFail: 'Markiert, mit Strg+C kopieren', copyNote: 'Erst Frage beantworten',
@@ -238,11 +241,11 @@ const L = {
     title: 'Symmetry Challenge', heading: 'Mirror, Mirror', dec: '.',
     rules: {
       zeit: ['After you press Start, a pattern of 10 × 10 squares appears.',
-        'Make it <strong>symmetrical as fast as possible</strong>: left = right and top = bottom. The two dashed red lines are the mirror axes.',
+        'Make it <strong>symmetrical as fast as possible</strong>: left = right and top = bottom. The two dashed orange lines are the mirror axes.',
         'Clicking a square changes it: empty becomes filled, filled becomes empty.',
         'The clock stops automatically as soon as the pattern is symmetrical.'],
       klicks: ['After you press Start, a pattern of 10 × 10 squares appears.',
-        'Make it perfectly symmetrical from left to right, and from top to bottom. The two dashed red lines are the mirror axes.',
+        'Make it perfectly symmetrical from left to right, and from top to bottom. The two dashed orange lines are the mirror axes.',
         'Obviously, there are many technically correct solutions to this puzzle. However, your challenge is to make it symmetrical <strong>using the fewest possible mouse clicks</strong>.',
         'Clicking a square changes it: empty becomes filled, filled becomes empty.',
         'The task ends automatically as soon as the pattern is symmetrical.']
@@ -254,12 +257,12 @@ const L = {
     status: { ready: '', count: 'Get ready',
       run: { zeit: 'Running …', klicks: 'Task in progress' }, done: { zeit: 'Symmetrical! Clock stopped.', klicks: 'Symmetrical!' },
       quit: 'Given up, pattern not symmetrical' },
-    run: { zeit: 'Make the pattern symmetrical: left = right and top = bottom (red axes).', klicks: 'Make the pattern symmetrical, using as few clicks as possible.' },
+    run: { zeit: 'Make the pattern symmetrical: left = right and top = bottom (orange axes).', klicks: 'Make the pattern symmetrical, using as few clicks as possible.' },
     quit: 'Give up', quitSure: 'Really give up? Click again',
     q1: 'One quick question before you see your result: while solving, did you think of emptying squares?',
     q1o: ['Yes, from the start', 'Yes, along the way', 'No'],
     clicks: 'clicks', filled: 'filled', emptied: 'emptied',
-    solve: (A, list) => `<strong>Solution:</strong> The shortest solution takes <strong>${A.opt} clicks</strong>: empty the squares marked red, ${list}. Filling squares only takes <strong>${A.add} clicks</strong>.`,
+    solve: (A, list) => `<strong>Solution:</strong> The shortest solution takes <strong>${A.opt} clicks</strong>: empty the squares marked orange, ${list}. Filling squares only takes <strong>${A.add} clicks</strong>.`,
     q2: 'How strongly did this exercise make you aware that you yourself tend to add rather than remove?',
     s1: '1 = not at all', s5: '5 = very strongly',
     copy: 'Copy result', copied: 'Copied', copyFail: 'Selected, press Ctrl+C', copyNote: 'Answer the question first',
@@ -406,6 +409,7 @@ function renderTexts() {
     a.setAttribute('aria-current', String(a.dataset.lang === lang));
     a.href = hashFor(a.dataset.lang);
   });
+  $('back').href = lang === 'en' ? 'https://aragost.com/' : 'https://aragost.com/de/';
   $('quit').textContent = quitArmed ? D.quitSure : D.quit;
   setStatus(statusKey);
   if (state !== 'run') timeEl.textContent = fmt(state === 'q1' || state === 'done' ? endT : 0);
